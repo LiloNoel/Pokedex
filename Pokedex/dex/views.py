@@ -6,8 +6,7 @@ def second_gen(request):
     pokemons = []
 
     url = "https://pokeapi.co/api/v2/pokemon?limit=251"
-    request = requests.get(url)
-    response = request.json()
+    response = requests.get(url).json()
 
     for i in range(1, 252):
         pokemons.append(
@@ -22,7 +21,6 @@ def second_gen(request):
 
 def details(request, index):
     url = f"https://pokeapi.co/api/v2/pokemon/{index}"
-    request = requests.get(url)
-    response = request.json()
+    response = requests.get(url).json()
 
     return render(request, "details.html", {"pokemon": response})
