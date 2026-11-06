@@ -1,0 +1,46 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+{% load static %}
+<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+
+<main class="pokedex">
+  <header class="pokedex__top">
+    <div class="lens"><span></span></div>
+    <i class="led led--red"></i><i class="led led--yellow"></i><i class="led led--green"></i>
+    <h1>POKÉDEX</h1>
+  </header>
+
+  <section class="screen">
+    <input id="search" class="search" type="search" placeholder="Rechercher un Pokémon…" autocomplete="off">
+
+    <ul class="grid" id="grid">
+      {% for pokemon in pokemons %}
+      <li class="card" data-name="{{ pokemon.name|lower }}">
+        <a class="card__link" href="{% url 'detail' pokemon.id %}">
+          <span class="card__id">#{{ pokemon.id|stringformat:"s"|stringformat:"03s" }}</span>    
+          <div class="card__sprite">
+            <img src="{{ pokemon.sprite }}" alt="{{ pokemon.name }}" loading="lazy">
+          </div>
+          <h2 class="card__name">{{ pokemon.name|capfirst }}</h2>
+          {% if pokemon.types %}
+          <div class="card__types">
+            {% for t in pokemon.types %}
+            <span class="type type--{{ t }}">{{ t }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+
+<script>
+  const search = document.getElementById('search');
+  const cards = document.querySelectorAll('.card');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    cards.forEach(c => c.hidden = !c.dataset.name.includes(q));
+  });
+</script>

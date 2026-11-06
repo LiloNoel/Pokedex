@@ -1,0 +1,69 @@
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+<link rel="stylesheet" href="{% static 'dex/detail.css' %}">
+
+<main class="pokedex">
+  <header class="pokedex__top">
+    <div class="lens"><span></span></div>
+    <i class="led led--red"></i><i class="led led--yellow"></i><i class="led led--green"></i>
+    <h1>POKÉDEX</h1>
+  </header>
+
+  <section class="screen detail theme-{{ pokemon.types.0.type.name }}">
+    <a class="back" href="{% url 'second_gen' %}">Retour</a>
+
+    <div class="detail__hero">
+      <div class="detail__art">
+        <span class="detail__id">#{{ pokemon.id|stringformat:"03d" }}</span>
+        {% if pokemon.sprites.other.home.front_default %}
+          <img src="{{ pokemon.sprites.other.home.front_default }}" alt="{{ pokemon.name }}">
+        {% else %}
+          <img class="pixel" src="{{ pokemon.sprites.front_default }}" alt="{{ pokemon.name }}">
+        {% endif %}
+      </div>
+
+      <div class="detail__info">
+        <h2 class="detail__name">{{ pokemon.name|capfirst }}</h2>
+
+        <div class="card__types">
+          {% for t in pokemon.types %}
+            <span class="type type--{{ t.type.name }}">{{ t.type.name }}</span>
+          {% endfor %}
+        </div>
+
+        <dl class="facts">
+          <div><dt>Taille</dt><dd>{% widthratio pokemon.height 1 10 %} cm</dd></div>
+          <div><dt>Poids</dt><dd>{% widthratio pokemon.weight 1 100 %} g</dd></div>
+          <div><dt>XP de base</dt><dd>{{ pokemon.base_experience }}</dd></div>
+        </dl>
+
+        <h3 class="section">Talents</h3>
+        <ul class="abilities">
+          {% for a in pokemon.abilities %}
+            <li class="{% if a.is_hidden %}hidden{% endif %}">
+              {{ a.ability.name|capfirst }}{% if a.is_hidden %} <small>(caché)</small>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if pokemon.cries.latest %}
+          <button class="cry" onclick="document.getElementById('cry').play()">🔊 Cri</button>
+          <audio id="cry" src="{{ pokemon.cries.latest }}"></audio>
+        {% endif %}
+      </div>
+    </div>
+
+    <h3 class="section">Statistiques</h3>
+    <ul class="stats">
+      {% for s in pokemon.stats %}
+        <li>
+          <span class="stats__name">{{ s.stat.name }}</span>
+          <span class="stats__val">{{ s.base_stat }}</span>
+          <div class="stats__bar"><i style="--v: {{ s.base_stat }}"></i></div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
