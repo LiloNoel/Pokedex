@@ -123,6 +123,8 @@ La commande parcourt les identifiants 1 à 251, crée ou met à jour les espèce
 - **`Type`** : nom unique d’un type Pokémon.
 - **`Move`** : nom, type, puissance, précision et PP d’une capacité. Puissance et précision peuvent être absentes.
 - **`PokemonSpecies`** : identifiant Pokédex, données générales, statistiques de base et relation plusieurs-à-plusieurs avec `Type`.
+- **`Team`** et **`TeamMember`** : équipe sans compte propriétaire et composition ordonnée de cinq Pokémon au maximum, sans doublons.
+- **`Battle`** : deux équipes, mode joueur contre joueur ou joueur contre IA, état et vainqueur. L’historique des tours et la logique de combat ne sont pas encore implémentés.
 
 Les modèles sont déclarés dans `Pokedex/dex/models.py`. Après toute modification de modèle, créez et appliquez les migrations depuis `Pokedex/` :
 
