@@ -1,0 +1,81 @@
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+<link rel="stylesheet" href="{% static 'dex/teams.css' %}">
+
+<main class="pokedex">
+  <header class="pokedex__top">
+    <div class="lens"><span></span></div>
+    <i class="led led--red"></i><i class="led led--yellow"></i><i class="led led--green"></i>
+    <h1>ÉQUIPES</h1>
+  </header>
+
+  <section class="screen">
+    <a class="back" href="{% url 'second_gen' %}">Retour au Pokédex</a>
+    <h2 class="teams__title">Mes équipes Pokémon</h2>
+
+    {% for message in messages %}
+      <p class="team-message team-message--{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    <form class="team-create" method="post">
+      {% csrf_token %}
+      <div>
+        {{ create_form.name.label_tag }}
+        {{ create_form.name }}
+      </div>
+      <button class="team-button" type="submit">Créer une équipe</button>
+    </form>
+
+    {% if teams %}
+      <div class="team-list">
+        {% for item in teams %}
+          <article class="team-card">
+            <header class="team-card__header">
+              <h3>{{ item.team.name }}</h3>
+              <span>{{ item.members|length }}/5 Pokémon</span>
+            </header>
+
+            {% if item.members %}
+              <ol class="team-members">
+                {% for member in item.members %}
+                  <li class="team-member">
+                    <span class="team-member__number">{{ member.position }}.</span>
+                    <img
+                      src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ member.pokemon_id }}.png"
+                      alt=""
+                      loading="lazy"
+                    >
+                    <span class="team-member__name">{{ member.pokemon.name|capfirst }}</span>
+                    <form method="post" action="{% url 'remove_team_member' item.team.id member.id %}">
+                      {% csrf_token %}
+                      <button class="team-button team-button--remove" type="submit">Retirer</button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ol>
+            {% else %}
+              <p class="team-empty">Aucun Pokémon dans cette équipe.</p>
+            {% endif %}
+
+            {% if item.members|length < 5 %}
+              <form class="team-add" method="post" action="{% url 'add_team_member' item.team.id %}">
+                {% csrf_token %}
+                {{ item.add_form.pokemon }}
+                <button class="team-button" type="submit">Ajouter</button>
+              </form>
+            {% endif %}
+
+            <form class="team-delete" method="post" action="{% url 'delete_team' item.team.id %}">
+              {% csrf_token %}
+              <button class="team-button team-button--remove" type="submit">Supprimer l’équipe</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="team-empty">Aucune équipe pour le moment. Crée ta première équipe ci-dessus.</p>
+    {% endif %}
+  </section>
+</main>
