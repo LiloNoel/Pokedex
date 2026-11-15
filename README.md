@@ -20,6 +20,7 @@ Les données affichées par les pages sont récupérées depuis [PokéAPI](https
 - Recherche instantanée par nom dans la liste (filtrage côté navigateur).
 - Fiche détaillée avec types, taille, poids, expérience de base, talents, statistiques et cri si PokéAPI en fournit un.
 - Création et gestion d’équipes sans compte, avec jusqu’à cinq Pokémon distincts par équipe.
+- Combats au tour par tour entre équipes complètes, contre un autre joueur sur le même navigateur ou contre une IA.
 - Import des Pokémon dans SQLite via une commande Django, nécessaire pour composer les équipes.
 - Interface HTML/CSS responsive, avec feuilles de style dédiées dans `dex/static/dex/`.
 
@@ -121,6 +122,9 @@ La commande parcourt les identifiants 1 à 251, crée ou met à jour les espèce
 | POST | `/dex/teams/<id>/members/add/` | Ajout d’un Pokémon à une équipe |
 | POST | `/dex/teams/<id>/members/<member_id>/remove/` | Retrait d’un Pokémon |
 | POST | `/dex/teams/<id>/delete/` | Suppression d’une équipe sans combat associé |
+| GET, POST | `/dex/battles/` | Lancement et liste des combats |
+| GET | `/dex/battles/<id>/` | État d’un combat |
+| POST | `/dex/battles/<id>/attack/` | Action du tour courant |
 | GET | `/admin/` | Interface d’administration Django |
 
 ### Modèles locaux
@@ -129,7 +133,9 @@ La commande parcourt les identifiants 1 à 251, crée ou met à jour les espèce
 - **`Move`** : nom, type, puissance, précision et PP d’une capacité. Puissance et précision peuvent être absentes.
 - **`PokemonSpecies`** : identifiant Pokédex, données générales, statistiques de base et relation plusieurs-à-plusieurs avec `Type`.
 - **`Team`** et **`TeamMember`** : équipe sans compte propriétaire et composition ordonnée de cinq Pokémon au maximum, sans doublons.
-- **`Battle`** : deux équipes, mode joueur contre joueur ou joueur contre IA, état et vainqueur. L’historique des tours et la logique de combat ne sont pas encore implémentés.
+- **`Battle`** et **`BattlePokemon`** : équipes participantes, mode, tour, état, vainqueur et points de vie persistés des Pokémon pour chaque combat.
+
+Les combats utilisent une attaque simple dont les dégâts sont calculés à partir des statistiques d’attaque et de défense. Les Pokémon d’une équipe combattent dans l’ordre ; le suivant entre automatiquement lorsque le précédent est K.O. Les capacités détaillées de PokéAPI ne sont pas utilisées dans cette première version.
 
 Les modèles sont déclarés dans `Pokedex/dex/models.py`. Après toute modification de modèle, créez et appliquez les migrations depuis `Pokedex/` :
 

@@ -1,0 +1,82 @@
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+<link rel="stylesheet" href="{% static 'dex/teams.css' %}">
+<link rel="stylesheet" href="{% static 'dex/battles.css' %}">
+
+<main class="pokedex">
+  <header class="pokedex__top">
+    <div class="lens"><span></span></div>
+    <i class="led led--red"></i><i class="led led--yellow"></i><i class="led led--green"></i>
+    <h1>COMBAT</h1>
+  </header>
+
+  <section class="screen">
+    <a class="back" href="{% url 'battles' %}">Retour aux combats</a>
+    <h2 class="teams__title">{{ battle.team_one.name }} contre {{ battle.team_two.name }}</h2>
+    <p class="battle-status">
+      {{ battle.get_mode_display }} · {{ battle.get_status_display }}
+    </p>
+
+    {% for message in messages %}
+      <p class="team-message team-message--{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    <div class="battle-field">
+      {% for participant in team_one %}
+        <article class="battle-pokemon {% if participant == active_one %}battle-pokemon--active{% endif %} {% if not participant.hp_remaining %}battle-pokemon--fainted{% endif %}">
+          <img
+            src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ participant.pokemon_id }}.png"
+            alt=""
+          >
+          <div>
+            <strong>{{ participant.pokemon.name|capfirst }}</strong>
+            <span>{{ participant.hp_remaining }}/{{ participant.pokemon.hp_base }} PV</span>
+            <div class="battle-hp"><i style="width: {% widthratio participant.hp_remaining participant.pokemon.hp_base 100 %}%"></i></div>
+          </div>
+        </article>
+      {% endfor %}
+
+      <p class="battle-versus">VS</p>
+
+      {% for participant in team_two %}
+        <article class="battle-pokemon {% if participant == active_two %}battle-pokemon--active{% endif %} {% if not participant.hp_remaining %}battle-pokemon--fainted{% endif %}">
+          <img
+            src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ participant.pokemon_id }}.png"
+            alt=""
+          >
+          <div>
+            <strong>{{ participant.pokemon.name|capfirst }}</strong>
+            <span>{{ participant.hp_remaining }}/{{ participant.pokemon.hp_base }} PV</span>
+            <div class="battle-hp"><i style="width: {% widthratio participant.hp_remaining participant.pokemon.hp_base 100 %}%"></i></div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if battle.status == "in_progress" %}
+      <p class="battle-turn">
+        {% if battle.mode == "ai" %}
+          À toi d’attaquer avec {{ active_one.pokemon.name|capfirst }}.
+        {% elif battle.current_turn == "team_one" %}
+          Tour de {{ battle.team_one.name }}.
+        {% else %}
+          Tour de {{ battle.team_two.name }}.
+        {% endif %}
+      </p>
+      <form method="post" action="{% url 'battle_attack' battle.id %}">
+        {% csrf_token %}
+        <button class="team-button battle-attack" type="submit">Attaquer</button>
+      </form>
+    {% elif battle.status == "finished" %}
+      <p class="battle-result">
+        {% if battle.winner == "team_one" %}
+          Victoire de {{ battle.team_one.name }} !
+        {% else %}
+          Victoire de {{ battle.team_two.name }} !
+        {% endif %}
+      </p>
+    {% endif %}
+  </section>
+</main>

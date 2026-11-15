@@ -128,6 +128,11 @@ class Battle(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
     )
+    current_turn = models.CharField(
+        max_length=8,
+        choices=Winner.choices,
+        default=Winner.TEAM_ONE,
+    )
     winner = models.CharField(
         max_length=8,
         choices=Winner.choices,
@@ -163,3 +168,37 @@ class Battle(models.Model):
 
     def __str__(self):
         return f"{self.team_one} vs {self.team_two}"
+
+
+class BattlePokemon(models.Model):
+    battle = models.ForeignKey(
+        Battle,
+        on_delete=models.CASCADE,
+        related_name="participants",
+    )
+    side = models.CharField(max_length=8, choices=Battle.Winner.choices)
+    pokemon = models.ForeignKey(
+        PokemonSpecies,
+        on_delete=models.PROTECT,
+        related_name="battle_appearances",
+    )
+    position = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    hp_remaining = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["side", "position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["battle", "side", "position"],
+                name="unique_battle_side_position",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(position__gte=1, position__lte=5),
+                name="battle_pokemon_position_1_to_5",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.pokemon.name} ({self.hp_remaining} HP)"

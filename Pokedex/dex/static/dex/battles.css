@@ -1,0 +1,116 @@
+.battle-create {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+  gap: .8rem;
+  margin-bottom: 2rem;
+}
+
+.battle-create__field {
+  display: grid;
+  gap: .35rem;
+}
+
+.battle-create__field label {
+  color: #cbd5e1;
+  font-weight: 800;
+}
+
+.battle-create__field select {
+  width: 100%;
+  padding: .65rem .8rem;
+  color: #e0f2fe;
+  background: #0d1828;
+  border: 1px solid var(--screen-line);
+  border-radius: 8px;
+  font: 700 .9rem 'Nunito', sans-serif;
+}
+
+.battle-create ul,
+.battle-create .errorlist {
+  margin: 0;
+  padding: 0;
+  color: #fecaca;
+  list-style: none;
+}
+
+.battle-list {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.battle-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem;
+  border: 1px solid var(--screen-line);
+  border-radius: 9px;
+  color: #cbd5e1;
+}
+
+.battle-list a { color: var(--glow); font-weight: 800; }
+.battle-status, .battle-turn { color: #cbd5e1; }
+
+.battle-field {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: .6rem;
+  align-items: center;
+}
+
+.battle-pokemon {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--screen-line);
+  border-radius: 10px;
+  color: #94a3b8;
+  opacity: .7;
+}
+
+.battle-pokemon--active {
+  border-color: var(--glow);
+  color: #f1f5f9;
+  opacity: 1;
+  box-shadow: 0 0 12px rgba(56,189,248,.2);
+}
+
+.battle-pokemon--fainted { opacity: .35; }
+.battle-pokemon img { width: 56px; height: 56px; image-rendering: pixelated; }
+.battle-pokemon > div { flex: 1; min-width: 0; }
+.battle-pokemon strong, .battle-pokemon span { display: block; }
+.battle-pokemon span { font-size: .8rem; }
+
+.battle-hp {
+  height: 7px;
+  margin-top: .2rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #111827;
+}
+
+.battle-hp i {
+  display: block;
+  height: 100%;
+  background: #4ade80;
+}
+
+.battle-versus {
+  grid-column: 1 / -1;
+  margin: .2rem;
+  color: #f87171;
+  font: .8rem 'Press Start 2P', monospace;
+  text-align: center;
+}
+
+.battle-attack { min-width: 150px; }
+.battle-result { color: #bbf7d0; font-size: 1.2rem; font-weight: 800; }
+
+@media (max-width: 620px) {
+  .battle-list li { flex-direction: column; }
+}
