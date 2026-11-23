@@ -19,10 +19,11 @@ Les données affichées par les pages sont récupérées depuis [PokéAPI](https
 - Affichage des Pokémon numérotés de 1 à 251, avec leur nom et leur sprite.
 - Recherche instantanée par nom dans la liste (filtrage côté navigateur).
 - Fiche détaillée avec types, taille, poids, expérience de base, talents, statistiques et cri si PokéAPI en fournit un.
-- Import facultatif des données dans SQLite via une commande de gestion Django.
+- Création et gestion d’équipes sans compte, avec jusqu’à cinq Pokémon distincts par équipe.
+- Import des Pokémon dans SQLite via une commande Django, nécessaire pour composer les équipes.
 - Interface HTML/CSS responsive, avec feuilles de style dédiées dans `dex/static/dex/`.
 
-La liste et les fiches sont alimentées directement par PokéAPI à l’affichage. La commande d’import, elle, remplit les modèles locaux ; ces données locales ne sont pas utilisées par les vues web actuelles.
+La liste et les fiches sont alimentées directement par PokéAPI à l’affichage. La page des équipes utilise les Pokémon stockés localement : exécutez la commande d’import ci-dessous après les migrations pour pouvoir les sélectionner.
 
 ## Installation
 
@@ -116,6 +117,10 @@ La commande parcourt les identifiants 1 à 251, crée ou met à jour les espèce
 | --- | --- | --- |
 | GET | `/dex/` | Liste des Pokémon 1 à 251 |
 | GET | `/dex/detail/<id>/` | Fiche du Pokémon correspondant à l’identifiant |
+| GET, POST | `/dex/teams/` | Affichage et création d’équipes |
+| POST | `/dex/teams/<id>/members/add/` | Ajout d’un Pokémon à une équipe |
+| POST | `/dex/teams/<id>/members/<member_id>/remove/` | Retrait d’un Pokémon |
+| POST | `/dex/teams/<id>/delete/` | Suppression d’une équipe sans combat associé |
 | GET | `/admin/` | Interface d’administration Django |
 
 ### Modèles locaux

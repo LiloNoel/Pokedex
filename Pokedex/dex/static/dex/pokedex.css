@@ -88,6 +88,15 @@ body {
 }
 .search:focus { border-color: var(--glow); box-shadow: 0 0 12px rgba(56,189,248,.4); }
 
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--glow);
+  font: .6rem 'Press Start 2P', monospace;
+  text-decoration: none;
+}
+.back:hover { text-shadow: 0 0 8px var(--glow); }
+
 /* ---------- Grille ---------- */
 .grid {
   list-style: none;
