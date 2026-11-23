@@ -13,4 +13,11 @@ urlpatterns = [
         name="remove_team_member",
     ),
     path("teams/<int:team_id>/delete/", views.delete_team, name="delete_team"),
+    path("battles/", views.battles, name="battles"),
+    path("battles/<int:battle_id>/", views.battle_detail, name="battle_detail"),
+    path(
+        "battles/<int:battle_id>/attack/",
+        views.battle_attack,
+        name="battle_attack",
+    ),
 ]

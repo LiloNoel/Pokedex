@@ -1,10 +1,12 @@
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 import requests
 
-from .forms import TeamForm, TeamMemberForm
-from .models import Battle, Team, TeamMember
+from .forms import BattleForm, TeamForm, TeamMemberForm
+from .models import Battle, BattlePokemon, Team, TeamMember
 
 # Create your views here.
 def second_gen(request):
@@ -114,3 +116,188 @@ def delete_team(request, team_id):
         team.delete()
         messages.success(request, "L’équipe a été supprimée.")
     return redirect("teams")
+
+
+def _copy_team_to_battle(battle, team, side):
+    BattlePokemon.objects.bulk_create(
+        [
+            BattlePokemon(
+                battle=battle,
+                side=side,
+                pokemon=member.pokemon,
+                position=member.position,
+                hp_remaining=member.pokemon.hp_base,
+            )
+            for member in team.members.select_related("pokemon").order_by("position")
+        ]
+    )
+
+
+def battles(request):
+    if request.method == "POST":
+        form = BattleForm(request.POST)
+        if form.is_valid():
+            battle = form.save(commit=False)
+            battle.status = Battle.Status.IN_PROGRESS
+            battle.started_at = timezone.now()
+            battle.save()
+            _copy_team_to_battle(
+                battle,
+                battle.team_one,
+                Battle.Winner.TEAM_ONE,
+            )
+            _copy_team_to_battle(
+                battle,
+                battle.team_two,
+                Battle.Winner.TEAM_TWO,
+            )
+            messages.success(request, "Le combat a commencé !")
+            return redirect("battle_detail", battle_id=battle.pk)
+    else:
+        form = BattleForm()
+
+    return render(
+        request,
+        "battles.html",
+        {
+            "form": form,
+            "battles": Battle.objects.select_related("team_one", "team_two"),
+        },
+    )
+
+
+def battle_detail(request, battle_id):
+    battle = get_object_or_404(
+        Battle.objects.select_related("team_one", "team_two"),
+        pk=battle_id,
+    )
+    participants = BattlePokemon.objects.filter(battle=battle).select_related(
+        "pokemon"
+    )
+    team_one = list(participants.filter(side=Battle.Winner.TEAM_ONE))
+    team_two = list(participants.filter(side=Battle.Winner.TEAM_TWO))
+    active_one = next((pokemon for pokemon in team_one if pokemon.hp_remaining), None)
+    active_two = next((pokemon for pokemon in team_two if pokemon.hp_remaining), None)
+    return render(
+        request,
+        "battle_detail.html",
+        {
+            "battle": battle,
+            "team_one": team_one,
+            "team_two": team_two,
+            "active_one": active_one,
+            "active_two": active_two,
+        },
+    )
+
+
+def _apply_battle_attack(attacker, defender):
+    damage = max(
+        1,
+        attacker.pokemon.attack_base // 2 - defender.pokemon.defense_base // 4,
+    )
+    defender.hp_remaining = max(0, defender.hp_remaining - damage)
+    defender.save(update_fields=["hp_remaining"])
+    return damage
+
+
+def _finish_battle_if_needed(battle, attacking_side, defending_side):
+    if not BattlePokemon.objects.filter(
+        battle=battle,
+        side=defending_side,
+        hp_remaining__gt=0,
+    ).exists():
+        battle.status = Battle.Status.FINISHED
+        battle.winner = attacking_side
+        battle.finished_at = timezone.now()
+        battle.save(update_fields=["status", "winner", "finished_at"])
+        return True
+    return False
+
+
+@require_POST
+@transaction.atomic
+def battle_attack(request, battle_id):
+    battle = get_object_or_404(Battle.objects.select_for_update(), pk=battle_id)
+    if battle.status != Battle.Status.IN_PROGRESS:
+        messages.error(request, "Ce combat n’est pas en cours.")
+        return redirect("battle_detail", battle_id=battle.pk)
+
+    attacking_side = battle.current_turn
+    defending_side = (
+        Battle.Winner.TEAM_TWO
+        if attacking_side == Battle.Winner.TEAM_ONE
+        else Battle.Winner.TEAM_ONE
+    )
+    attacker = (
+        BattlePokemon.objects.filter(
+            battle=battle,
+            side=attacking_side,
+            hp_remaining__gt=0,
+        )
+        .select_related("pokemon")
+        .first()
+    )
+    defender = (
+        BattlePokemon.objects.filter(
+            battle=battle,
+            side=defending_side,
+            hp_remaining__gt=0,
+        )
+        .select_related("pokemon")
+        .first()
+    )
+    if attacker is None or defender is None:
+        messages.error(request, "Le combat ne contient pas de Pokémon actifs.")
+        return redirect("battle_detail", battle_id=battle.pk)
+
+    damage = _apply_battle_attack(attacker, defender)
+    messages.info(
+        request,
+        f"{attacker.pokemon.name.capitalize()} inflige {damage} dégâts "
+        f"à {defender.pokemon.name.capitalize()}.",
+    )
+
+    finished = _finish_battle_if_needed(battle, attacking_side, defending_side)
+    if finished:
+        messages.success(request, "Le combat est terminé.")
+    elif battle.mode == Battle.Mode.PLAYER_VS_AI:
+        ai_attacker = (
+            BattlePokemon.objects.filter(
+                battle=battle,
+                side=Battle.Winner.TEAM_TWO,
+                hp_remaining__gt=0,
+            )
+            .select_related("pokemon")
+            .first()
+        )
+        player_defender = (
+            BattlePokemon.objects.filter(
+                battle=battle,
+                side=Battle.Winner.TEAM_ONE,
+                hp_remaining__gt=0,
+            )
+            .select_related("pokemon")
+            .first()
+        )
+        if ai_attacker is not None and player_defender is not None:
+            ai_damage = _apply_battle_attack(ai_attacker, player_defender)
+            messages.info(
+                request,
+                f"{ai_attacker.pokemon.name.capitalize()} riposte et inflige "
+                f"{ai_damage} dégâts à {player_defender.pokemon.name.capitalize()}.",
+            )
+            if _finish_battle_if_needed(
+                battle,
+                Battle.Winner.TEAM_TWO,
+                Battle.Winner.TEAM_ONE,
+            ):
+                messages.success(request, "Le combat est terminé.")
+            else:
+                battle.current_turn = Battle.Winner.TEAM_ONE
+                battle.save(update_fields=["current_turn"])
+    else:
+        battle.current_turn = defending_side
+        battle.save(update_fields=["current_turn"])
+
+    return redirect("battle_detail", battle_id=battle.pk)
