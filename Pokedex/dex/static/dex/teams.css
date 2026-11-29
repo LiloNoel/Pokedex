@@ -5,6 +5,16 @@
   line-height: 1.8;
 }
 
+.teams__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.teams__nav .back { margin-bottom: 0; }
+
 .team-create,
 .team-add,
 .team-member,
@@ -32,7 +42,7 @@
 
 .team-create input,
 .team-add select {
-  min-width: 220px;
+  min-width: min(220px, 100%);
   max-width: 100%;
   padding: .65rem .8rem;
   color: #e0f2fe;
@@ -87,7 +97,7 @@
 
 .team-member__number { color: #94a3b8; }
 .team-member img { width: 44px; height: 44px; image-rendering: pixelated; }
-.team-member__name { flex: 1; font-weight: 800; }
+.team-member__name { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
 
 .team-add {
   flex-wrap: wrap;
@@ -104,7 +114,6 @@
   cursor: pointer;
 }
 
-.team-button:hover { filter: brightness(1.12); }
 .team-button--remove { color: #fff; background: #b91c1c; }
 .team-delete { margin-top: .8rem; text-align: right; }
 .team-member form { margin-left: auto; }
@@ -120,11 +129,47 @@
 
 .team-message--success { color: #bbf7d0; background: rgba(22,163,74,.18); }
 .team-message--error { color: #fecaca; background: rgba(220,38,38,.2); }
+.team-message--info { color: #bae6fd; background: rgba(56,189,248,.15); }
 
-@media (max-width: 520px) {
+@media (hover: hover) {
+  .team-button:hover { filter: brightness(1.12); }
+}
+
+@media (max-width: 600px) {
+  .teams__title { font-size: .75rem; overflow-wrap: anywhere; }
+
+  .team-create { padding: .8rem; }
+
   .team-create > div,
   .team-create input,
   .team-add select {
+    width: 100%;
+  }
+
+  .team-create input,
+  .team-add select {
+    font-size: 1rem;
+  }
+
+  .team-card { padding: .8rem; }
+
+  .team-member { flex-wrap: wrap; gap: .5rem; }
+  .team-member img { width: 48px; height: 48px; }
+
+  .team-member form {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .team-button,
+  .team-member .team-button {
+    min-height: 44px;
+    padding: .5rem .9rem;
+  }
+
+  .team-member .team-button,
+  .team-create .team-button,
+  .team-add .team-button {
     width: 100%;
   }
 }

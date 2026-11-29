@@ -1,8 +1,16 @@
 {% load static %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
-<link rel="stylesheet" href="{% static 'dex/teams.css' %}">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Équipes | Pokédex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+  <link rel="stylesheet" href="{% static 'dex/teams.css' %}">
+</head>
+<body>
 
 <main class="pokedex">
   <header class="pokedex__top">
@@ -12,7 +20,10 @@
   </header>
 
   <section class="screen">
-    <a class="back" href="{% url 'second_gen' %}">Retour au Pokédex</a>
+      <nav class="teams__nav">
+      <a class="back" href="{% url 'second_gen' %}">Retour au Pokédex</a>
+      <a class="back" href="{% url 'battles' %}">Gérer les combats</a>
+      </nav>
     <h2 class="teams__title">Mes équipes Pokémon</h2>
 
     {% for message in messages %}
@@ -79,3 +90,6 @@
     {% endif %}
   </section>
 </main>
+
+</body>
+</html>

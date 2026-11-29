@@ -1,8 +1,16 @@
 {% load static %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
-<link rel="stylesheet" href="{% static 'dex/detail.css' %}">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokédex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+  <link rel="stylesheet" href="{% static 'dex/detail.css' %}">
+</head>
+<body>
 
 <main class="pokedex">
   <header class="pokedex__top">
@@ -67,3 +75,5 @@
     </ul>
   </section>
 </main>
+</body>
+</html>

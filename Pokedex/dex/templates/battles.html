@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combats | Pokédex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+  <link rel="stylesheet" href="{% static 'dex/teams.css' %}">
+  <link rel="stylesheet" href="{% static 'dex/battles.css' %}">
+</head>
+<body>
+
+<main class="pokedex">
+  <header class="pokedex__top">
+    <div class="lens"><span></span></div>
+    <i class="led led--red"></i><i class="led led--yellow"></i><i class="led led--green"></i>
+    <h1>COMBATS</h1>
+  </header>
+
+  <section class="screen">
+    <a class="back" href="{% url 'teams' %}">Retour aux équipes</a>
+    <h2 class="teams__title">Nouveau combat</h2>
+
+    {% for message in messages %}
+      <p class="team-message team-message--{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    {% if form.team_one.field.queryset %}
+      <form class="battle-create" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="battle-create__field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="team-button" type="submit">Lancer le combat</button>
+      </form>
+    {% else %}
+      <p class="team-empty">
+        Il faut deux équipes complètes de cinq Pokémon pour lancer un combat.
+        <a href="{% url 'teams' %}">Compléter les équipes</a>
+      </p>
+    {% endif %}
+
+    <h2 class="teams__title">Combats enregistrés</h2>
+    {% if battles %}
+      <ul class="battle-list">
+        {% for battle in battles %}
+          <li>
+            <a href="{% url 'battle_detail' battle.id %}">
+              {{ battle.team_one.name }} contre {{ battle.team_two.name }}
+            </a>
+            <span>{{ battle.get_status_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="team-empty">Aucun combat pour le moment.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>
