@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.utils import timezone
-
+from unittest.mock import patch
 from .models import Battle, BattlePokemon, PokemonSpecies, Team, TeamMember
 
 
@@ -267,7 +267,10 @@ class BattleViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Battle.objects.count(), 0)
 
-    def test_player_battle_alternates_turns_and_saves_damage(self):
+
+    @patch("dex.views.random.uniform", return_value=1.0)
+    @patch("dex.views.random.random", return_value=1.0)
+    def test_player_battle_alternates_turns_and_saves_damage(self, mock_random, mock_uniform):
         response = self.start_battle(Battle.Mode.PLAYER_VS_PLAYER)
         battle = Battle.objects.get()
         self.assertRedirects(
@@ -282,7 +285,7 @@ class BattleViewTests(TestCase):
 
         response = self.client.post(f"/dex/battles/{battle.pk}/attack/")
 
-        self.assertRedirects(response, f"/dex/battles/{battle.pk}/")
+        self.assertRedirects(response, f"/dex/battles/{battle.pk}/#arena")
         battle.refresh_from_db()
         self.assertEqual(battle.current_turn, Battle.Winner.TEAM_TWO)
         first_opponent = BattlePokemon.objects.get(
@@ -296,7 +299,9 @@ class BattleViewTests(TestCase):
         battle.refresh_from_db()
         self.assertEqual(battle.current_turn, Battle.Winner.TEAM_ONE)
 
-    def test_ai_attacks_automatically_after_the_player(self):
+    @patch("dex.views.random.uniform", return_value=1.0)
+    @patch("dex.views.random.random", return_value=1.0)
+    def test_ai_attacks_automatically_after_the_player(self, mock_random, mock_uniform):
         self.start_battle(Battle.Mode.PLAYER_VS_AI)
         battle = Battle.objects.get()
 

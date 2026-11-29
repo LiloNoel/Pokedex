@@ -225,8 +225,6 @@ def _finish_battle_if_needed(battle, attacking_side, defending_side):
 
 @require_POST
 @transaction.atomic
-@require_POST
-@transaction.atomic
 def battle_attack(request, battle_id):
     battle = get_object_or_404(Battle.objects.select_for_update(), pk=battle_id)
     if battle.status != Battle.Status.IN_PROGRESS:
@@ -313,7 +311,7 @@ def battle_attack(request, battle_id):
         battle.current_turn = defending_side
         battle.save(update_fields=["current_turn"])
 
-        response = redirect("battle_detail", battle_id=battle.pk)
-        response["Location"] += "#arena"
-        return response
+    response = redirect("battle_detail", battle_id=battle.pk)
+    response["Location"] += "#arena"
+    return response
    
