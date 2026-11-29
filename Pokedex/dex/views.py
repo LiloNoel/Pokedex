@@ -3,6 +3,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+import random
 import requests
 
 from .forms import BattleForm, TeamForm, TeamMemberForm
@@ -178,6 +179,8 @@ def battle_detail(request, battle_id):
     team_two = list(participants.filter(side=Battle.Winner.TEAM_TWO))
     active_one = next((pokemon for pokemon in team_one if pokemon.hp_remaining), None)
     active_two = next((pokemon for pokemon in team_two if pokemon.hp_remaining), None)
+    shown_one = active_one or (team_one[-1] if team_one else None)
+    shown_two = active_two or (team_two[-1] if team_two else None)
     return render(
         request,
         "battle_detail.html",
@@ -187,18 +190,23 @@ def battle_detail(request, battle_id):
             "team_two": team_two,
             "active_one": active_one,
             "active_two": active_two,
+            "shown_one": shown_one,
+            "shown_two": shown_two,
         },
     )
 
-
 def _apply_battle_attack(attacker, defender):
-    damage = max(
+    base = max(
         1,
         attacker.pokemon.attack_base // 2 - defender.pokemon.defense_base // 4,
     )
+    damage = max(1, int(base * random.uniform(0.85, 1.0)))
+    critical = random.random() < 0.1
+    if critical:
+        damage = int(damage * 1.5)
     defender.hp_remaining = max(0, defender.hp_remaining - damage)
     defender.save(update_fields=["hp_remaining"])
-    return damage
+    return damage, critical
 
 
 def _finish_battle_if_needed(battle, attacking_side, defending_side):
@@ -215,6 +223,8 @@ def _finish_battle_if_needed(battle, attacking_side, defending_side):
     return False
 
 
+@require_POST
+@transaction.atomic
 @require_POST
 @transaction.atomic
 def battle_attack(request, battle_id):
@@ -251,11 +261,12 @@ def battle_attack(request, battle_id):
         messages.error(request, "Le combat ne contient pas de Pokémon actifs.")
         return redirect("battle_detail", battle_id=battle.pk)
 
-    damage = _apply_battle_attack(attacker, defender)
+    damage, critical = _apply_battle_attack(attacker, defender)
+    critical_text = " Coup critique !" if critical else ""
     messages.info(
         request,
         f"{attacker.pokemon.name.capitalize()} inflige {damage} dégâts "
-        f"à {defender.pokemon.name.capitalize()}.",
+        f"à {defender.pokemon.name.capitalize()}.{critical_text}",
     )
 
     finished = _finish_battle_if_needed(battle, attacking_side, defending_side)
@@ -281,11 +292,13 @@ def battle_attack(request, battle_id):
             .first()
         )
         if ai_attacker is not None and player_defender is not None:
-            ai_damage = _apply_battle_attack(ai_attacker, player_defender)
+            ai_damage, ai_critical = _apply_battle_attack(ai_attacker, player_defender)
+            ai_critical_text = " Coup critique !" if ai_critical else ""
             messages.info(
                 request,
                 f"{ai_attacker.pokemon.name.capitalize()} riposte et inflige "
-                f"{ai_damage} dégâts à {player_defender.pokemon.name.capitalize()}.",
+                f"{ai_damage} dégâts à {player_defender.pokemon.name.capitalize()}."
+                f"{ai_critical_text}",
             )
             if _finish_battle_if_needed(
                 battle,
@@ -300,4 +313,7 @@ def battle_attack(request, battle_id):
         battle.current_turn = defending_side
         battle.save(update_fields=["current_turn"])
 
-    return redirect("battle_detail", battle_id=battle.pk)
+        response = redirect("battle_detail", battle_id=battle.pk)
+        response["Location"] += "#arena"
+        return response
+   

@@ -5,6 +5,16 @@
   line-height: 1.8;
 }
 
+.teams__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.teams__nav .back { margin-bottom: 0; }
+
 .team-create,
 .team-add,
 .team-member,
@@ -119,6 +129,7 @@
 
 .team-message--success { color: #bbf7d0; background: rgba(22,163,74,.18); }
 .team-message--error { color: #fecaca; background: rgba(220,38,38,.2); }
+.team-message--info { color: #bae6fd; background: rgba(56,189,248,.15); }
 
 @media (hover: hover) {
   .team-button:hover { filter: brightness(1.12); }
