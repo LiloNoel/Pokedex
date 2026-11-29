@@ -114,3 +114,9 @@
 @media (max-width: 620px) {
   .battle-list li { flex-direction: column; }
 }
+
+@media (max-width: 600px) {
+  .battle-create__field select { font-size: 1rem; }
+  .battle-pokemon img { width: 48px; height: 48px; }
+  .battle-attack { width: 100%; }
+}

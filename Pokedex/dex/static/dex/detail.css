@@ -18,7 +18,6 @@
 .theme-steel    { --accent: #94a3b8; }
 .theme-normal   { --accent: #9ca3af; }
 
-.card__link { display: block; color: inherit; text-decoration: none; }
 
 .detail__hero {
   display: grid;
@@ -95,7 +94,10 @@
   border: 0; border-radius: 10px; cursor: pointer;
   transition: transform .15s, box-shadow .15s;
 }
-.cry:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 50%, transparent); }
+
+@media (hover: hover){
+  cry:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 50%, transparent); }
+}
 
 .stats { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .stats li {
@@ -112,4 +114,13 @@
   background: linear-gradient(90deg, var(--accent), #fff);
   border-radius: 99px;
   box-shadow: 0 0 10px var(--accent);
+}
+
+@media (max-width: 600px) {
+  .detail__name { font-size: 1.1rem; overflow-wrap: anywhere; }
+  .detail__art { width: min(100%, 280px); margin: 0 auto; }
+  .stats li { grid-template-columns: 110px 32px 1fr; gap: .5rem; }
+  .facts div { padding: .5rem .3rem; }
+  .facts dd { font-size: .9rem; overflow-wrap: anywhere; }
+  .cry { min-height: 44px; }
 }

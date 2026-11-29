@@ -1,7 +1,15 @@
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 {% load static %}
-<link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokédex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dex/pokedex.css' %}">
+</head>
+<body>
 
 <main class="pokedex">
   <header class="pokedex__top">
@@ -18,7 +26,7 @@
       {% for pokemon in pokemons %}
       <li class="card" data-name="{{ pokemon.name|lower }}">
         <a class="card__link" href="{% url 'detail' pokemon.id %}">
-          <span class="card__id">#{{ pokemon.id|stringformat:"s"|stringformat:"03s" }}</span>    
+          <span class="card__id">#{{ pokemon.id|stringformat:"03d" }}</span>    
           <div class="card__sprite">
             <img src="{{ pokemon.sprite }}" alt="{{ pokemon.name }}" loading="lazy">
           </div>
@@ -45,3 +53,5 @@
     cards.forEach(c => c.hidden = !c.dataset.name.includes(q));
   });
 </script>
+</body>
+</html>
