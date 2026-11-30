@@ -161,9 +161,20 @@ uv run python manage.py check
 uv run python manage.py test
 ```
 
+On lance une base de données SQLite3 où toutes les données de tests sont persistées. 
+La base est ensuite supprimée.
+
 ## Dépannage
 
 - **Page introuvable à `/`** : utilisez `/dex/`, l’application est montée sous ce préfixe.
 - **Erreur lors du chargement d’une page Pokémon** : vérifiez la connexion Internet et la disponibilité de PokéAPI.
 - **Styles ou images distants absents** : les sprites et les polices sont servis par des services externes ; leur indisponibilité n’empêche pas nécessairement le reste de la page de fonctionner.
 - **Base locale manquante ou tables absentes** : depuis `Pokedex/`, exécutez `uv run python manage.py migrate`.
+
+## Axes d'amélioration
+
+Il reste de nombreuses possibilités d'amélioration. 
+- Faire des combats avec les attaques des pokémons 
+- Ajouter une notion d'évolution des pokémons
+- Gérer des comptes 
+- Ajouter le reste des pokémons existants 
