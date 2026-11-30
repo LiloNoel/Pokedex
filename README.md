@@ -178,3 +178,5 @@ Il reste de nombreuses possibilités d'amélioration.
 - Ajouter une notion d'évolution des pokémons
 - Gérer des comptes 
 - Ajouter le reste des pokémons existants 
+- Système de cache si l'API n'est pas disponible
+- Rendre le pokédex accessible dans plusieurs langues
